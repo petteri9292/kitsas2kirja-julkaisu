@@ -13,7 +13,7 @@ from kitsas2kirja.preflight import analyze
 class Window:
     def __init__(self, root):
         self.root = root
-        root.title("Kitsas2Kirja 0.7.1")
+        root.title("Kitsas2Kirja 0.7.2")
         root.minsize(630, 510)
         root.configure(background="#f3f6f7")
         root.columnconfigure(0, weight=1)

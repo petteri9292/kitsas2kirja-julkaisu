@@ -3,6 +3,7 @@
 !/.gitignore
 !/.gitattributes
 !/README.md
+!/LICENSE
 !/pyproject.toml
 !/Muunna.pyw
 !/Muunna.cmd

@@ -70,3 +70,9 @@ Ostotositteen ja sen vientien selitteisiin lisätään toimittaja, esimerkiksi *
 | Jatkoseuranta | Rahaviennit siirtyvät. Reskontran maksukohdistukset, tase-erälinkit, poisto- ja jaksotussuunnitelmat, kumppanirekisteri, budjetit, palkkojen lisätiedot, kohdennukset ja lukitukset jäävät Kitsaaseen. Selvitä keskeneräisten erien jatkoseuranta ennen vaihtoa. |
 
 Ohjelma lukee valmiin tiedoston vielä kerran ja vertaa sitä lähteeseen ennen tallennusta. Tarkistukset osoittavat tietojen vastaavuuden tuetussa siirrossa. Ne eivät vahvista alkuperäisen kirjanpidon oikeellisuutta tai täydellisyyttä. **Säilytä alkuperäinen Kitsas-aineisto ja sen asiakirjat.**
+
+## Lisenssi
+
+Kitsas2Kirja on julkaistu [0BSD-lisenssillä](LICENSE). Saat käyttää, kopioida, muokata ja jakaa ohjelmaa myös kaupallisesti. Lisenssi ei edellytä tekijän mainitsemista, lisenssitekstin säilyttämistä tai muutosten julkaisemista. Ohjelma toimitetaan ilman takuuta.
+
+Kitsaalla ja Kirjalla on omat lisenssinsä. Muuntimen lisenssi ei koske sillä käsiteltävää kirjanpitoaineistoa.
