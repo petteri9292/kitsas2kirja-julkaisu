@@ -1,0 +1,19 @@
+# Only source code, documentation and tests belong in the repository.
+*
+!/.gitignore
+!/README.md
+!/pyproject.toml
+!/Muunna.pyw
+!/Muunna.cmd
+!/tools/
+/tools/*
+!/tools/OHJE.txt
+!/kitsas2kirja/
+!/kitsas2kirja/*.py
+!/tests/
+!/tests/test_*.py
+!/tests/fixture_books.py
+!/tests/reader_checks.py
+!/.github/
+!/.github/workflows/
+!/.github/workflows/tests.yml

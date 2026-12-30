@@ -1,0 +1,48 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -B -m unittest discover -s tests -v
+
+  windows:
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: "1"
+      K2K_TEST_GUI: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Verify and unpack Kirja CLI
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'kirja.zip'
+          $url = 'https://github.com/codemasteroy/kirja/releases/download/v0.27.0/kirja-windows-x86_64.zip'
+          Invoke-WebRequest -Uri $url -OutFile $archive
+          $expected = '7F0CD59F698EF03BB2639600ECDD3344E43C549878B52666D6C2526F7076C00A'
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $expected) {
+            throw 'Unexpected Kirja archive checksum'
+          }
+          $dir = Join-Path $env:RUNNER_TEMP 'kirja-cli'
+          Expand-Archive -LiteralPath $archive -DestinationPath $dir
+          Copy-Item -LiteralPath (Join-Path $dir 'kirja.exe') -Destination 'tools/kirja-0.27.0.exe'
+          "KIRJA_CLI=$((Resolve-Path tools/kirja-0.27.0.exe).Path)" | Out-File $env:GITHUB_ENV -Append
+      - name: Test full conversions and Tk controls
+        run: python -B -m unittest discover -s tests -v

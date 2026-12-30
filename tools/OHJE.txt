@@ -1,0 +1,3 @@
+Sijoita Kirja 0.27.0:n Windows x64 -komentorivityökalu tähän kansioon nimellä kirja-0.27.0.exe.
+Lataussivu on https://github.com/codemasteroy/kirja/releases/tag/v0.27.0
+Tarkemmat käyttöohjeet löytyvät README.md-tiedostosta.
