@@ -6,7 +6,7 @@ import json
 from . import kitsas, statements
 from .chart import read_chart
 from .database import fingerprint
-from .descriptions import is_purchase, partner_names, supplier_name, with_supplier
+from .descriptions import is_purchase, supplier_name, with_supplier
 from .kitsas_reader import iter_attachments, statement_ids
 from .reconcile import check_chart, check_receipts, same, source_totals
 from .target import SCHEMA, cents, text
@@ -14,7 +14,7 @@ from .vat import DOMESTIC_RATES
 
 
 def _organization(src, dst, chart):
-    settings = dict(src.execute("SELECT avain,arvo FROM Asetus"))
+    settings = kitsas.organization_settings(src)
     registered = str(settings.get("AlvVelvollinen", "")).strip().upper()
     if registered not in ("ON", "EI", "1", "0", "TRUE", "FALSE", ""):
         raise ValueError("Tuntematon ALV-rekisteröinnin asetus.")
@@ -144,7 +144,6 @@ def _journal(src, dst, retained, period):
                                FROM Tosite WHERE tila>=100 AND pvm BETWEEN ? AND ?
                                ORDER BY pvm,coalesce(sarja,''),coalesce(tunniste,0),id""", period).fetchall()
     same(len(vouchers), len(originals), f"tositemäärä {start}")
-    partners = partner_names(src, period)
     links = {}
     suppliers = 0
     first = 2 if prior else 1
@@ -156,7 +155,7 @@ def _journal(src, dst, retained, period):
         rows = source_lines.pop(sid, [])
         supplier = None
         if is_purchase(kind, {row[-1] for row in rows}):
-            supplier = supplier_name(partners, partner, (row[-2] for row in rows))
+            supplier = supplier_name(src, partner, (row[-2] for row in rows))
             suppliers += int(bool(supplier))
         expected_title = text(with_supplier(title, supplier)).strip() or fallback
         same(origins.pop(key, None), (f"Kitsas id {sid}", fy), where + " / alkuperä")

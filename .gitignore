@@ -1,6 +1,7 @@
 # Only source code, documentation and tests belong in the repository.
 *
 !/.gitignore
+!/.gitattributes
 !/README.md
 !/pyproject.toml
 !/Muunna.pyw

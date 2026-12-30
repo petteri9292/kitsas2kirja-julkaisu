@@ -4,8 +4,8 @@ read_chart(db) palauttaa tilit ja otsikot lähteen tilikarttajärjestyksessä.
 code on Kirjan tilitunnus, parent_code sen otsikko ja level otsikkotaso.
 source_number, source_type ja source_group kuvaavat alkuperäistä tilikarttaa.
 account_type ja report_group ovat Kirjan hyväksymiä arvoja. Jos samaa ryhmää
-ei ole, notes kertoo poikkeamasta. Esimerkiksi rahoitusarvopaperit pitää
-eritellä erikseen source_group-kentän perusteella täydentävässä raportissa.
+ei ole, notes kertoo poikkeamasta. Kirjaan asennettava raporttipohja
+käyttää alkuperäistä source_group-ryhmää esimerkiksi rahoitusarvopapereille.
 
 default_vat_code koskee tulevien kirjausten syöttöoletusta. Sen tuonti on
 valinnainen, koska lähteen oletukset voivat olla vanhentuneita. Historiallisten

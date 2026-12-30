@@ -1,0 +1,6 @@
+# Keep git archive focused on the converter and its installation instructions.
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/.github export-ignore
+/tests export-ignore
+/Muunna.cmd text eol=crlf

@@ -100,7 +100,8 @@ def iter_vouchers(db: Connection, *, include_attachments=True) -> Iterator[Vouch
                 continue
             if parent not in parents:
                 raise ValueError(f"{table}: tositelinkki puuttuu.")
-            index[parent].append(key)
+            if table != "Liite" or include_attachments:
+                index[parent].append(key)
     for key in keys:
         yield Voucher(**_row(db, "Tosite", key),
                       postings=tuple(Posting(**_row(db, "Vienti", i)) for i in lines[key]),

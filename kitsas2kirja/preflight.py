@@ -11,7 +11,7 @@ from pathlib import Path
 
 from . import kitsas
 from .chart import read_chart
-from .descriptions import is_purchase, partner_names, supplier_name, with_supplier
+from .descriptions import is_purchase, supplier_name, with_supplier
 from .kitsas_reader import iter_attachments, iter_vouchers, source_snapshot, statement_ids
 from .model import Voucher
 from .notices import Preview, notices
@@ -33,8 +33,8 @@ def check_closed(path):
             raise ValueError("Lähteessä on tapahtumaloki. Sulje Kitsas ja käytä ehjää kopiota.")
 
 
-def _describe(voucher, names):
-    name = supplier_name(names, voucher.partner_id, (line.partner_id for line in voucher.postings))
+def _describe(source, voucher):
+    name = supplier_name(source, voucher.partner_id, (line.partner_id for line in voucher.postings))
     if not name:
         return voucher, False
     title = with_supplier(voucher.description, name)
@@ -79,7 +79,6 @@ def _carry_forward(prior, voucher, chart, retained):
 
 
 def _prepare_journal(source, period, first_end, chart, retained):
-    names = partner_names(source, period)
     prior = Counter()
     vouchers = []
     taxes = {}
@@ -115,7 +114,7 @@ def _prepare_journal(source, period, first_end, chart, retained):
             raise ValueError(f"Tosite {v.id}: virheellinen tositelaji, numero tai sarja.")
         voucher_text(v)
         if is_purchase(v.kind, account_types):
-            v, found = _describe(v, names)
+            v, found = _describe(source, v)
             suppliers += int(found)
             missing_suppliers += int(not found)
         taxes.update(map_vat(v))
@@ -178,8 +177,7 @@ def inspect_source(source):
         raise ValueError("Tarvitaan yksi BE-tili edellisten tilikausien tulokselle.")
     stats = kitsas.period_stats(source, period)
     journal = _prepare_journal(source, period, years[0][1], chart, retained[0])
-    settings = dict(source.execute(
-        "SELECT avain,arvo FROM Asetus WHERE avain IN ('Nimi','Ytunnus','Kotipaikka','AlvVelvollinen')"))
+    settings = kitsas.organization_settings(source)
     _, registration, _ = source_settings(accounts, settings)
     vouchers = journal.vouchers
     codes = set(journal.opening) | {str(line.account) for v in vouchers for line in v.postings}

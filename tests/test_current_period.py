@@ -88,6 +88,17 @@ class CurrentPeriod(unittest.TestCase):
             self.assertEqual([v.description for v in plan.journal.vouchers],
                              ["Testi 1", "Testi 2", "Testi 3"])
 
+    def test_sales_do_not_load_customer_names(self):
+        source = create_scenario(self.root, "myyntireskontra")
+
+        def reject_customer_name(raw):
+            self.assertNotIn(raw, (b"Testi A", b"Testi B"))
+            return raw.decode("utf-8")
+
+        with snapshot(source) as db:
+            db.text_factory = reject_customer_name
+            inspect_source(db)
+
     def test_description_deduplication_and_missing_names(self):
         self.assertEqual(with_supplier("Lasku TESTI  Oy", "Testi Oy"), "Lasku TESTI  Oy")
         self.assertEqual(with_supplier("Satuva", "Satu"), "Satuva – Satu")

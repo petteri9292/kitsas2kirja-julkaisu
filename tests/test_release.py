@@ -201,6 +201,8 @@ class Release(unittest.TestCase):
                 self.assertEqual(result["source_sha256"], before)
                 self.assertEqual(result["audit"]["postings"], result["source"]["viennit"])
                 self.assertEqual(len(result["years"]), 1)
+                self.assertNotIn("names", result)
+                self.assertNotIn("vouchers", result["years"][0])
                 if name == "yhdistelma":
                     accounts = result["years"][0]["accounts"]
                     self.assertEqual(accounts["2871"]["opening"], -26000)

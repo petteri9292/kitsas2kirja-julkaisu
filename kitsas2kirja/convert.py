@@ -18,9 +18,8 @@ class Cancelled(Exception):
     """The user declined the preview. No target was initialized."""
 
 
-def build(source, ledger, *, plan=None):
-    if plan is None:
-        plan = inspect_source(source)
+def _build(source, ledger, plan):
+    """Use exactly the journal that passed preflight and any user confirmation."""
     accounts, chart, codes = plan.accounts, plan.chart, plan.used
     result_account, settings = plan.retained, plan.settings
     stats, journal = plan.stats, plan.journal
@@ -28,10 +27,10 @@ def build(source, ledger, *, plan=None):
     statements.install(ledger, accounts)
     year = ledger.year_id(*journal.period)
     links = ledger.commit(year, journal, rates)
-    opening, crosswalk = reconcile.voucher_check(
+    opening = reconcile.voucher_check(
         ledger, year, journal.period[0], journal.vouchers, links, journal.taxes)
     report = reconcile.compare_year(source, ledger, year, journal.period, chart,
-                                    result_account, opening, crosswalk)
+                                    result_account, opening)
     reconcile.same(len(links), stats["tositteet"], "kirjattujen tositteiden määrä")
     reconcile.same(sum(len(v.postings) for v in journal.vouchers), stats["viennit"], "vientimäärä")
     reconcile.same(sum((line.debit_cents or 0) for v in journal.vouchers for line in v.postings),
@@ -41,7 +40,7 @@ def build(source, ledger, *, plan=None):
     count, skipped, archive_count = check_receipts(source, links, ledger)
     ledger.seal()
     return dict(kirja=ledger.version, source=stats, accounts=len(chart), headings=len(accounts)-len(chart),
-                retained=result_account, names={n: chart[n].name for n in sorted(codes)},
+                retained=result_account,
                 receipts=count, skipped_receipts=skipped, archive_files=archive_count, years=[report],
                 group_differences={n: [chart[n].source_group, chart[n].report_group]
                                    for n in sorted(codes) if chart[n].notes},
@@ -74,7 +73,7 @@ def convert(source: Path, output: Path, *, cli=None, confirm=None):
                 verify_source(source, before)
                 _check_destination(output)
             ledger = Ledger(folder / "output.kirja", cli)
-            report = build(db, ledger, plan=plan)
+            report = _build(db, ledger, plan)
             with snapshot(ledger.path) as finished:
                 report["audit"] = audit.check(db, finished)
             counts = report["audit"]

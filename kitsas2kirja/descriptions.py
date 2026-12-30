@@ -4,19 +4,6 @@ import re
 from .target import text
 
 
-def partner_names(db, period):
-    if not db.execute("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='Kumppani'").fetchone():
-        return {}
-    return dict(db.execute("""
-        SELECT id,nimi FROM Kumppani WHERE id IN (
-            SELECT kumppani FROM Tosite WHERE tila>=100 AND pvm BETWEEN ? AND ?
-            UNION
-            SELECT v.kumppani FROM Vienti v JOIN Tosite t ON t.id=v.tosite
-            WHERE t.tila>=100 AND t.pvm BETWEEN ? AND ?
-        )
-    """, (*period, *period)))
-
-
 def is_purchase(kind, account_types):
     # Kitsas TositeTyyppi. A transfer is a supplier payment only when accounts
     # payable are involved and there is no accounts receivable counterpart.
@@ -25,14 +12,17 @@ def is_purchase(kind, account_types):
     )
 
 
-def supplier_name(names, partner, line_partners):
+def supplier_name(db, partner, line_partners):
+    """Look up one unambiguous purchase partner, without loading other contacts."""
     ids = {key for key in (partner, *line_partners) if key}
     if len(ids) != 1:
         return None
-    name = names.get(ids.pop())
-    if not isinstance(name, str):
+    if not db.execute("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='Kumppani'").fetchone():
         return None
-    return " ".join(text(name).split()) or None
+    row = db.execute("SELECT nimi FROM Kumppani WHERE id=?", (ids.pop(),)).fetchone()
+    if not row or not isinstance(row[0], str):
+        return None
+    return " ".join(text(row[0]).split()) or None
 
 
 def with_supplier(original, name):

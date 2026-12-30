@@ -26,8 +26,6 @@ class Posting:
     period_end: str | None
     archive_id: str | None
     metadata: Raw | None = field(repr=False)
-    # Only populated when the source explicitly supplies a per-line VAT amount.
-    vat_cents: int | None = None
 
 
 @dataclass(frozen=True, slots=True)

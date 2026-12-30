@@ -42,7 +42,6 @@ def check_receipts(db, expected):
 def voucher_check(ledger, year, start, vouchers, links, taxes):
     """Match exact committed postings, including tax tags. Separate automatic openings."""
     originals = {links[v.id]: v for v in vouchers}
-    crosswalk = []
     opening = []
     with ledger.connect() as db:
         rows = db.execute("""SELECT id,entry_date,description,reference,series_code,voucher_number
@@ -75,10 +74,8 @@ def voucher_check(ledger, year, start, vouchers, links, taxes):
                       line.debit_cents or line.credit_cents,
                       text(line.description) if line.description is not None else None,
                       target_code, target_tax, expected_rate), f"{label} / vienti {line.id}")
-            crosswalk.append(dict(date=entry_date, id=v.id, series=v.series, number=v.number,
-                                  kirja=f"{series}-{number:04d}", count=len(lines)))
     same(len(originals), 0, "puuttuvia tositteita")
-    return opening, crosswalk
+    return opening
 
 
 def vat_source(source, start, end):
@@ -161,7 +158,7 @@ def check_statement_lines(pnl, bs, balances, profit):
         same(Counter(got), Counter(expected), f"{name} / tilirivit")
 
 
-def compare_year(source, ledger, year, dates, chart, retained, opening, crosswalk):
+def compare_year(source, ledger, year, dates, chart, retained, opening):
     start, end = dates
     label = f"tilikausi {start} – {end}"
     prior, movement = source_totals(source, start, end, retained)
@@ -215,4 +212,4 @@ def compare_year(source, ledger, year, dates, chart, retained, opening, crosswal
         last = first.replace(day=calendar.monthrange(first.year, first.month)[1])
         months.append(check_vat(source, ledger, year, max(start, str(first)), min(end, str(last))))
     return dict(start=start, end=end, accounts=results, profit=profit, assets=assets,
-                opening_lines=len(opening), vouchers=crosswalk, vat=vat, months=months, groups=custom)
+                opening_lines=len(opening), vat=vat, months=months, groups=custom)

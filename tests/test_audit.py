@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 from fixture_books import create_book
 from kitsas2kirja import audit
-from kitsas2kirja.convert import build, convert
+from kitsas2kirja.convert import convert
 from kitsas2kirja.preflight import inspect_source
 from kitsas2kirja.target import Ledger, cents, local_windows_cli
 
@@ -56,7 +56,7 @@ class Validation(unittest.TestCase):
                         db.rollback()
                 db.execute("UPDATE Asetus SET arvo='99' WHERE avain='KpVersio'")
                 with self.assertRaisesRegex(ValueError, "tietokantaversio"):
-                    build(db, None)
+                    inspect_source(db)
 
 
 @unittest.skipUnless(os.getenv("KIRJA_CLI"), "Set KIRJA_CLI")

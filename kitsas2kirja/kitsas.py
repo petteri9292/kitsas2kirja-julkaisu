@@ -4,6 +4,14 @@ from datetime import date, timedelta
 from .database import fingerprint, require
 
 
+def organization_settings(db):
+    """Only these four source settings are written to Kirja and verified."""
+    return dict(db.execute("""
+        SELECT avain,arvo FROM Asetus
+        WHERE avain IN ('Nimi','Ytunnus','Kotipaikka','AlvVelvollinen')
+    """))
+
+
 def inspect(db):
     require(db, {"Tosite": "id tila", "Vienti": "tosite tili debetsnt kreditsnt",
                  "Tili": "numero"})
